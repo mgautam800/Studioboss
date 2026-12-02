@@ -1,44 +1,619 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>StudioBoss Pro v12.1 - Final Build</title>
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#020617">
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap');
+body {
+font-family: 'Plus Jakarta Sans', sans-serif;
+background-color: #020617;
+color: #f8fafc;
+height: 100vh;
+overflow: hidden;
+display: flex;
+flex-direction: column;
+-webkit-tap-highlight-color: transparent;
+}
+.code-font { font-family: 'JetBrains Mono', monospace; }
+.boss-glass {
+background: rgba(15, 23, 42, 0.95);
+border: 1px solid rgba(255, 255, 255, 0.08);
+transform: translateZ(0);
+}
+.preview-area {
+background: #000;
+border-radius: 2.2rem;
+border: 8px solid #1e293b;
+overflow: hidden;
+height: 100%;
+width: 100%;
+max-width: 380px;
+position: relative;
+transition: max-width 0.3s ease;
+}
+.preview-desktop { max-width: 100% !important; border-radius: 1.2rem !important; border-width: 4px !important; }
+.loader-spin { border: 3px solid rgba(255,255,255,0.15); border-top: 3px solid #3b82f6; border-radius: 50%; width: 18px; height: 18px; animation: spin 0.7s linear infinite; }
+@keyframes spin { 100% { transform: rotate(360deg); } }
+.msg-in { animation: slideUp 0.25s ease-out forwards; }
+@keyframes slideUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+.gold-gradient { background: linear-gradient(135deg, #f59e0b 0%, #d97706 50%, #b45309 100%); }
+.ai-gradient { background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%); }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.mic-pulse { animation: micPulse 1.2s infinite; background-color: #ef4444 !important; }
+@keyframes micPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12); } }
+</style>
+</head>
+<body>
+<div id="topAdBanner" class="bg-slate-900 border-b border-slate-800 px-3 py-1.5 flex items-center justify-between text-[10px] text-slate-400 shrink-0">
+<div class="flex items-center gap-1.5 truncate">
+<span class="bg-amber-500/20 text-amber-400 px-1.5 py-0.5 rounded font-extrabold">AD</span>
+<span class="truncate">AdMob Banner • Upgrade PRO for Ad-Free & Unlimited AI</span>
+</div>
+<button onclick="openProModal()" class="text-amber-400 font-extrabold underline shrink-0 ml-2">REMOVE ADS</button>
+</div>
+​<nav class="h-14 px-4 md:px-6 flex items-center justify-between border-b border-slate-800 bg-slate-950 shrink-0">
+<div class="flex items-center gap-2.5">
+<div class="w-9 h-9 ai-gradient rounded-xl flex items-center justify-center shadow-lg">
+<i class="fas fa-robot text-white text-sm"></i>
+</div>
+<div>
+<h1 class="text-base md:text-lg font-extrabold tracking-tight bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400 bg-clip-text text-transparent leading-none">STUDIOBOSS v12.1</h1>
+<span id="planBadge" class="text-[9px] text-slate-400 font-bold uppercase tracking-widest">FINAL VERIFIED • FREE</span>
+</div>
+</div>
+​<div class="flex items-center gap-2">
+<div onclick="openProModal()" class="cursor-pointer flex items-center gap-1.5 bg-slate-900 border border-slate-700 px-3 py-1.5 rounded-xl">
+<i class="fas fa-bolt text-amber-400 text-xs"></i>
+<span id="creditCount" class="text-xs font-extrabold text-white">5</span>
+<span class="text-[9px] text-slate-400 uppercase font-bold hidden sm:inline">Credits</span>
+</div>
+​<button onclick="openProModal()" class="gold-gradient text-white px-3 py-1.5 rounded-xl text-[11px] font-extrabold shadow-lg active:scale-95 transition-all">
+<i class="fas fa-gem mr-1"></i> PRO
+</button>
+​<button onclick="openSettingsModal()" title="API & System Health" class="text-slate-300 bg-slate-900 px-2.5 py-1.5 rounded-xl border border-slate-800 text-xs relative">
+<i class="fas fa-sliders"></i>
+<span id="apiStatusDot" class="w-2 h-2 rounded-full bg-red-500 absolute -top-0.5 -right-0.5"></span>
+</button>
+</div>
+</nav>
+​<div class="flex flex-1 flex-col lg:flex-row overflow-hidden p-2.5 md:p-4 gap-3">
+<div class="flex-1 flex flex-col boss-glass rounded-[2rem] overflow-hidden shadow-2xl min-h-[46%]">
+<div class="flex p-2 gap-1.5 border-b border-slate-800/80 bg-slate-950/40 shrink-0">
+<button onclick="setMode('CREATE')" id="tabCreate" class="flex-1 py-2 rounded-xl text-[10px] font-extrabold uppercase tracking-wider bg-blue-600 text-white">
+<i class="fas fa-plus-circle mr-1"></i> Create
+</button>
+<button onclick="setMode('MODIFY')" id="tabModify" class="flex-1 py-2 rounded-xl text-[10px] font-extrabold uppercase tracking-wider bg-slate-900 text-slate-400">
+<i class="fas fa-wrench mr-1"></i> Modify
+</button>
+<button onclick="setMode('UI_PRO')" id="tabUi" class="flex-1 py-2 rounded-xl text-[10px] font-extrabold uppercase tracking-wider bg-slate-900 text-slate-400">
+<i class="fas fa-wand-magic-sparkles mr-1"></i> Update UI
+</button>
+</div>
+​<div id="chatFeed" class="flex-1 overflow-y-auto p-4 space-y-3">
+<div class="bg-indigo-600/10 border border-indigo-500/20 p-4 rounded-2xl msg-in">
+<p class="text-xs text-slate-300 leading-relaxed">
+<strong class="text-indigo-400">StudioBoss v12.1 Final Build Ready!</strong>
 
-AD AdMob Banner • Upgrade PRO for Ad-Free & Unlimited AI
-REMOVE ADS
-STUDIOBOSS v12.1
-FINAL VERIFIED • FREE
-5 Credits
-PRO 
-Create Modify Update UI
-StudioBoss v12.1 Final Build Ready!
-Full audit pass ho chuka hai. ✨ Enhance Prompt, 🐞 AI Bug Fixer, 📖 Code Explainer, 🎤 Voice Input, aur Monetization sab active hain.
-
-🎬 +2 Credits 🐞 AI Bug Fix 📖 Explain Code 💰 Expense App 🎮 Space Game
- 
-App idea likhein ya mic dabayein...
-
-  
-Preview Code
-Export 
-
-AI Architect Canvas
-
-Idea likhein, ✨ se enhance karein, aur live app yahan chalayein
-
-PRO Source Editor Run Code
-
-
-StudioBoss PRO
-Unlimited AI Power & Commercial Export
-
-Unlimited App Builds & AI Bug Fixes
-Unlock Full HTML/JS Source Code
-100% Ad-Free Experience
-Free Direct App Export (No Credit Deduction)
-Monthly ₹99/mo SAVE 58% ₹499/yr
-Watch Video Ad (+2 Free Credits)
-
-API & System Diagnostics
-Apni Gemini API Key save karein aur system health test karein.
-
-Enter Gemini API Key (AIzaSy...)
-Save Key Test API
-Reset All App Data
-Sponsor Ad Playing...
-Reward milne mein 5 seconds baaki hain
+Full audit pass ho chuka hai. <strong>✨ Enhance Prompt</strong>, <strong>🐞 AI Bug Fixer</strong>, <strong>📖 Code Explainer</strong>, <strong>🎤 Voice Input</strong>, aur <strong>Monetization</strong> sab active hain.
+</p>
+</div>
+</div>
+​<div class="px-3 py-2 flex gap-1.5 overflow-x-auto no-scrollbar border-t border-slate-800/50 bg-slate-950/30 shrink-0">
+<button onclick="watchRewardAd()" class="shrink-0 px-2.5 py-1.5 rounded-full bg-amber-500/20 border border-amber-500/40 text-[10px] text-amber-300 font-extrabold">🎬 +2 Credits</button>
+<button onclick="aiAutoDebug()" class="shrink-0 px-2.5 py-1.5 rounded-full bg-rose-500/15 border border-rose-500/30 text-[10px] text-rose-300 font-bold">🐞 AI Bug Fix</button>
+<button onclick="aiExplainCode()" class="shrink-0 px-2.5 py-1.5 rounded-full bg-purple-500/15 border border-purple-500/30 text-[10px] text-purple-300 font-bold">📖 Explain Code</button>
+<button onclick="quickPrompt('Ek modern Expense & Budget Tracker app banao charts aur localStorage ke saath')" class="shrink-0 px-2.5 py-1.5 rounded-full bg-slate-900 border border-slate-700/70 text-[10px] text-slate-300">💰 Expense App</button>
+<button onclick="quickPrompt('Ek Neon Space Shooter game banao touch controls aur high score ke saath')" class="shrink-0 px-2.5 py-1.5 rounded-full bg-slate-900 border border-slate-700/70 text-[10px] text-slate-300">🎮 Space Game</button>
+</div>
+​<div class="p-3 bg-slate-950/90 border-t border-slate-800 shrink-0">
+<div class="relative flex items-end gap-1.5 bg-slate-900 rounded-2xl p-1.5 border border-slate-700 focus-within:border-blue-500">
+<button onclick="toggleVoiceInput()" id="micBtn" title="Bol kar likhein" class="w-9 h-9 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl flex items-center justify-center shrink-0 transition-all">
+<i class="fas fa-microphone text-xs"></i>
+</button>
+​<textarea id="userInput" rows="1" class="flex-1 bg-transparent border-none p-2 text-xs md:text-sm focus:outline-none resize-none max-h-28 text-white" placeholder="App idea likhein ya mic dabayein..."></textarea>
+​<button onclick="enhancePromptWithAI()" id="enhanceBtn" title="AI se Prompt ko Pro banayein" class="w-9 h-9 ai-gradient text-white rounded-xl flex items-center justify-center shadow shrink-0 active:scale-90 transition-all">
+<i class="fas fa-sparkles text-xs"></i>
+</button>
+​<button id="sendBtn" class="w-10 h-9 bg-blue-600 hover:bg-blue-500 rounded-xl flex items-center justify-center shadow-lg active:scale-90 shrink-0">
+<i id="sendIcon" class="fas fa-paper-plane text-white text-xs"></i>
+<div id="loader" class="loader-spin hidden"></div>
+</button>
+</div>
+</div>
+</div>
+​<div class="flex-1 flex flex-col boss-glass rounded-[2rem] overflow-hidden p-3 relative min-h-[48%]">
+<div class="flex items-center justify-between mb-2 px-1.5 shrink-0">
+<div class="flex bg-slate-950 p-1 rounded-xl border border-slate-800">
+<button onclick="switchView('PREVIEW')" id="viewPreviewBtn" class="px-3 py-1 rounded-lg text-[10px] font-bold uppercase bg-blue-600 text-white">
+<i class="fas fa-eye mr-1"></i> Preview
+</button>
+<button onclick="switchView('CODE')" id="viewCodeBtn" class="px-3 py-1 rounded-lg text-[10px] font-bold uppercase text-slate-400">
+<i class="fas fa-lock text-amber-400 mr-1" id="codeLockIcon"></i> Code
+</button>
+</div>
+​<div class="flex items-center gap-1.5">
+<button onclick="downloadLatest()" id="dlBtn" class="bg-emerald-600 hover:bg-emerald-500 text-white px-2.5 py-1.5 rounded-xl text-[10px] font-bold">
+<i class="fas fa-download mr-1"></i> Export
+</button>
+<button onclick="toggleDeviceSize()" id="deviceToggleBtn" class="p-2 bg-slate-900 text-slate-300 rounded-xl border border-slate-800 text-xs">
+<i class="fas fa-desktop"></i>
+</button>
+</div>
+</div>
+​<div id="previewContainer" class="flex-1 flex items-center justify-center overflow-hidden relative">
+<div id="deviceFrame" class="preview-area shadow-2xl">
+<div id="phoneNotch" class="absolute top-0 left-1/2 -translate-x-1/2 w-28 h-5 bg-[#1e293b] rounded-b-2xl z-20 pointer-events-none"></div>
+<iframe id="appPreview" class="w-full h-full border-none bg-white" sandbox="allow-scripts allow-forms allow-modals allow-same-origin allow-popups"></iframe>
+​<div id="overlay" class="absolute inset-0 bg-slate-950 flex flex-col items-center justify-center text-center p-6 z-10">
+<div class="w-16 h-16 bg-indigo-600/10 rounded-2xl flex items-center justify-center mb-4 border border-indigo-500/20">
+<i class="fas fa-wand-magic-sparkles text-2xl text-indigo-400"></i>
+</div>
+<p class="text-xs font-extrabold text-slate-400 uppercase tracking-widest">AI Architect Canvas</p>
+<p class="text-[10px] text-slate-600 mt-1.5 max-w-[210px]">Idea likhein, ✨ se enhance karein, aur live app yahan chalayein</p>
+</div>
+</div>
+</div>
+​<div id="codeContainer" class="hidden flex-1 flex flex-col overflow-hidden bg-slate-950 rounded-2xl border border-slate-800">
+<div class="flex justify-between items-center px-3 py-1.5 bg-slate-900 border-b border-slate-800">
+<span class="text-[10px] font-mono text-amber-400"><i class="fas fa-crown mr-1"></i> PRO Source Editor</span>
+<button onclick="applyManualCode()" class="bg-blue-600 text-white text-[10px] font-bold px-2.5 py-1 rounded-lg">
+<i class="fas fa-play mr-1"></i> Run Code
+</button>
+</div>
+<textarea id="codeEditor" class="flex-1 w-full bg-transparent text-emerald-400 code-font text-[11px] p-3 focus:outline-none resize-none" spellcheck="false"></textarea>
+</div>
+</div>
+</div>
+​<div id="proModal" class="hidden fixed inset-0 bg-black/85 backdrop-blur-md z-50 flex items-center justify-center p-4">
+<div class="bg-slate-900 border border-amber-500/30 rounded-[2rem] max-w-sm w-full p-6 shadow-2xl relative">
+<button onclick="closeProModal()" class="absolute top-5 right-5 text-slate-400 hover:text-white"><i class="fas fa-times text-lg"></i></button>
+​<div class="w-14 h-14 gold-gradient rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg">
+<i class="fas fa-gem text-white text-2xl"></i>
+</div>
+<h2 class="text-xl font-extrabold text-center text-white">StudioBoss PRO</h2>
+<p class="text-xs text-slate-400 text-center mt-1 mb-5">Unlimited AI Power & Commercial Export</p>
+​<div class="space-y-2.5 mb-6 text-xs text-slate-200 bg-slate-950/60 p-4 rounded-2xl border border-slate-800">
+<div class="flex items-center gap-2"><i class="fas fa-check-circle text-emerald-400"></i> <span><strong>Unlimited</strong> App Builds & AI Bug Fixes</span></div>
+<div class="flex items-center gap-2"><i class="fas fa-check-circle text-emerald-400"></i> <span>Unlock Full <strong>HTML/JS Source Code</strong></span></div>
+<div class="flex items-center gap-2"><i class="fas fa-check-circle text-emerald-400"></i> <span><strong>100% Ad-Free</strong> Experience</span></div>
+<div class="flex items-center gap-2"><i class="fas fa-check-circle text-emerald-400"></i> <span>Free Direct App Export (No Credit Deduction)</span></div>
+</div>
+​<div class="grid grid-cols-2 gap-2.5 mb-4">
+<button onclick="triggerPlayBilling('monthly_99')" class="bg-slate-800 hover:border-amber-500 border border-slate-700 p-3 rounded-2xl text-center transition-all">
+<span class="block text-[10px] text-slate-400 font-bold uppercase">Monthly</span>
+<span class="block text-lg font-extrabold text-white mt-0.5">₹99<span class="text-[10px] font-normal">/mo</span></span>
+</button>
+<button onclick="triggerPlayBilling('yearly_499')" class="gold-gradient p-3 rounded-2xl text-center shadow-lg relative overflow-hidden">
+<span class="block text-[9px] bg-black/30 text-white px-2 py-0.5 rounded-full w-fit mx-auto font-bold">SAVE 58%</span>
+<span class="block text-lg font-extrabold text-white mt-0.5">₹499<span class="text-[10px] font-normal">/yr</span></span>
+</button>
+</div>
+​<button onclick="watchRewardAd()" class="w-full bg-slate-800 hover:bg-slate-700 text-amber-400 py-3 rounded-xl text-xs font-bold border border-slate-700 flex items-center justify-center gap-2">
+<i class="fas fa-play-circle"></i> Watch Video Ad (+2 Free Credits)
+</button>
+</div>
+</div>
+​<div id="settingsModal" class="hidden fixed inset-0 bg-black/85 backdrop-blur-md z-50 flex items-center justify-center p-4">
+<div class="bg-slate-900 border border-slate-700 rounded-[2rem] max-w-sm w-full p-6 shadow-2xl relative">
+<button onclick="closeSettingsModal()" class="absolute top-5 right-5 text-slate-400 hover:text-white"><i class="fas fa-times"></i></button>
+<h3 class="text-base font-extrabold text-white mb-1"><i class="fas fa-sliders text-blue-400 mr-2"></i>API & System Diagnostics</h3>
+<p class="text-[11px] text-slate-400 mb-3">Apni Gemini API Key save karein aur system health test karein.</p>
+​<input type="password" id="customApiInput" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-xs text-white mb-2.5 focus:outline-none focus:border-blue-500" placeholder="Enter Gemini API Key (AIzaSy...)">
+​<div class="flex gap-2 mb-3">
+<button onclick="saveCustomApiKey()" class="flex-1 bg-blue-600 hover:bg-blue-500 text-white py-2.5 rounded-xl text-xs font-bold">Save Key</button>
+<button onclick="runSystemTest()" id="diagBtn" class="flex-1 bg-emerald-600/20 text-emerald-400 border border-emerald-500/30 py-2.5 rounded-xl text-xs font-bold">Test API</button>
+</div>
+​<div id="diagResult" class="hidden text-[11px] p-3 rounded-xl bg-slate-950 border border-slate-800 mb-3 text-slate-300"></div>
+​<button onclick="resetWorkspace()" class="w-full bg-red-600/15 text-red-400 py-2 rounded-xl text-[11px] font-bold border border-red-500/30">Reset All App Data</button>
+</div>
+</div>
+​<div id="adPlayerModal" class="hidden fixed inset-0 bg-black/95 z-50 flex flex-col items-center justify-center p-6 text-center">
+<div class="w-16 h-16 border-4 border-amber-500 border-t-transparent rounded-full animate-spin mb-4"></div>
+<h3 class="text-lg font-extrabold text-white">Sponsor Ad Playing...</h3>
+<p class="text-xs text-slate-400 mt-1">Reward milne mein <span id="adTimer" class="text-amber-400 font-bold">5</span> seconds baaki hain</p>
+</div>
+​<div id="toast" class="fixed bottom-20 left-1/2 -translate-x-1/2 bg-slate-800 text-white border border-slate-700 px-4 py-2 rounded-full text-xs font-bold shadow-2xl opacity-0 pointer-events-none transition-opacity duration-300 z-50"></div>
+​<script>
+const MONETIZATION_CONFIG = {
+bannerUnitId: "ca-app-pub-3940256099942544/6300978111",
+interstitialUnitId: "ca-app-pub-3940256099942544/1033173712",
+rewardedUnitId: "ca-app-pub-3940256099942544/5224354917",
+showInterstitialEveryNBuilds: 2
+};
+​const MODEL_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent";
+​let userApiKey = localStorage.getItem('sb_user_api_key') || "";
+let isPro = localStorage.getItem('sb_is_pro') === 'true';
+let credits = parseInt(localStorage.getItem('sb_credits') || '5');
+let buildCounter = parseInt(localStorage.getItem('sb_build_count') || '0');
+let currentMode = "CREATE";
+let currentView = "PREVIEW";
+let lastCode = localStorage.getItem('studioboss_v12_code') || "";
+let isDesktopView = false;
+let isBusy = false;
+let isListening = false;
+​const dom = {
+input: document.getElementById('userInput'),
+btn: document.getElementById('sendBtn'),
+chat: document.getElementById('chatFeed'),
+preview: document.getElementById('appPreview'),
+overlay: document.getElementById('overlay'),
+loader: document.getElementById('loader'),
+icon: document.getElementById('sendIcon'),
+codeEditor: document.getElementById('codeEditor')
+};
+​window.addEventListener('DOMContentLoaded', () => {
+updateMonetizationUI();
+updateApiStatusDot();
+if (lastCode) renderApp(lastCode, false);
+if (window.AndroidAds && !isPro) {
+window.AndroidAds.showBanner(MONETIZATION_CONFIG.bannerUnitId);
+}
+});
+​function updateApiStatusDot() {
+const dot = document.getElementById('apiStatusDot');
+if (userApiKey && userApiKey.startsWith('AIza')) {
+dot.className = "w-2 h-2 rounded-full bg-emerald-500 absolute -top-0.5 -right-0.5";
+} else {
+dot.className = "w-2 h-2 rounded-full bg-red-500 animate-ping absolute -top-0.5 -right-0.5";
+}
+}
+​function updateMonetizationUI() {
+document.getElementById('creditCount').innerText = isPro ? '∞' : credits;
+if (isPro) {
+document.getElementById('planBadge').innerText = "FINAL VERIFIED • PRO 👑";
+document.getElementById('planBadge').className = "text-[9px] text-amber-400 font-extrabold uppercase tracking-widest";
+document.getElementById('topAdBanner').classList.add('hidden');
+document.getElementById('codeLockIcon').className = "fas fa-code mr-1";
+}
+}
+​function showToast(msg) {
+const t = document.getElementById('toast');
+t.innerText = msg;
+t.classList.remove('opacity-0');
+setTimeout(() => t.classList.add('opacity-0'), 2800);
+}
+​dom.input.addEventListener('input', function() {
+this.style.height = 'auto';
+this.style.height = Math.min(this.scrollHeight, 110) + 'px';
+});
+​dom.input.addEventListener('keydown', (e) => {
+if (e.key === 'Enter' && !e.shiftKey) {
+e.preventDefault();
+startBuild();
+}
+});
+​async function callGeminiAPI(promptText, systemText) {
+const response = await fetch(${MODEL_URL}?key=${userApiKey}, {
+method: 'POST',
+headers: { 'Content-Type': 'application/json' },
+body: JSON.stringify({
+contents: [{ parts: [{ text: promptText }] }],
+systemInstruction: { parts: [{ text: systemText }] }
+})
+});
+const data = await response.json();
+if (!response.ok) {
+throw new Error(data.error?.message || "API Request Failed");
+}
+return data.candidates?.[0]?.content?.parts?.[0]?.text || "";
+}
+​async function enhancePromptWithAI() {
+const raw = dom.input.value.trim();
+if (!raw) return showToast("Pehle chota sa idea likhein!");
+if (!userApiKey) { openSettingsModal(); return showToast("Pehle API Key daalein!"); }
+if (isBusy) return;
+​setLoading(true);
+showToast("✨ AI aapke prompt ko upgrade kar raha hai...");
+try {
+const enhanced = await callGeminiAPI(
+Expand this basic app idea into a detailed, modern UI/UX and feature-rich prompt in Hinglish (max 4 lines): "${raw}",
+"You are an expert App Product Manager. Output ONLY the improved prompt text, no intro or quotes."
+);
+dom.input.value = enhanced.trim();
+dom.input.style.height = 'auto';
+dom.input.style.height = Math.min(dom.input.scrollHeight, 110) + 'px';
+showToast("✨ Prompt Enhanced! Ab Send dabayein.");
+} catch (err) {
+showToast("❌ Enhance Error: " + err.message);
+} finally {
+setLoading(false);
+}
+}
+​async function aiAutoDebug() {
+if (!lastCode) return showToast("Pehle koi app build karein!");
+setMode('MODIFY');
+startBuild("Scan the existing code carefully, fix all JavaScript/UI bugs, ensure mobile touch responsiveness, and make all buttons work smoothly.");
+}
+​async function aiExplainCode() {
+if (!lastCode) return showToast("Pehle koi app build karein!");
+if (!userApiKey) { openSettingsModal(); return showToast("Pehle API Key daalein!"); }
+if (isBusy) return;
+​pushChat('user', '📖 Is app ka code samjhao');
+setLoading(true);
+try {
+const explanation = await callGeminiAPI(
+Explain how this web app works in 4-5 simple bullet points in easy Hindi (Latin script):\n\n${lastCode.substring(0, 6000)},
+"You are a friendly coding mentor. Keep it short, clear, and use simple bullet points."
+);
+pushChat('ai', <strong>📖 Code Summary:</strong><br>${explanation.replace(/\n/g, '<br>')});
+} catch (err) {
+pushChat('ai', ❌ Error: ${err.message});
+} finally {
+setLoading(false);
+}
+}
+​function toggleVoiceInput() {
+if (isListening) return showToast("Already sun raha hoon...");
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+if (!SpeechRecognition) return showToast("Aapke browser mein Voice support nahi hai.");
+​const recognition = new SpeechRecognition();
+recognition.lang = 'hi-IN';
+const micBtn = document.getElementById('micBtn');
+​recognition.onstart = () => {
+isListening = true;
+micBtn.classList.add('mic-pulse', 'text-white');
+showToast("🎤 Boliye... sun raha hoon");
+};
+recognition.onresult = (event) => {
+const transcript = event.results[0][0].transcript;
+dom.input.value = (dom.input.value ? dom.input.value + " " : "") + transcript;
+dom.input.dispatchEvent(new Event('input'));
+};
+recognition.onerror = () => showToast("Voice samajh nahi aayi, dubara bolein.");
+recognition.onend = () => {
+isListening = false;
+micBtn.classList.remove('mic-pulse', 'text-white');
+};
+​recognition.start();
+}
+​function openSettingsModal() {
+document.getElementById('customApiInput').value = userApiKey;
+document.getElementById('diagResult').classList.add('hidden');
+document.getElementById('settingsModal').classList.remove('hidden');
+}
+function closeSettingsModal() { document.getElementById('settingsModal').classList.add('hidden'); }
+​function saveCustomApiKey() {
+const key = document.getElementById('customApiInput').value.trim();
+if (key) {
+localStorage.setItem('sb_user_api_key', key);
+userApiKey = key;
+updateApiStatusDot();
+showToast("✅ API Key Saved!");
+}
+}
+​async function runSystemTest() {
+const key = document.getElementById('customApiInput').value.trim() || userApiKey;
+const resBox = document.getElementById('diagResult');
+resBox.classList.remove('hidden');
+​if (!key) {
+resBox.innerHTML = "<span class='text-red-400 font-bold'>❌ API Key Missing!</span> Upar Gemini API Key paste karein.";
+return;
+}
+resBox.innerHTML = "<span class='text-blue-400'>⏳ Testing Gemini API & Storage...</span>";
+try {
+userApiKey = key;
+localStorage.setItem('sb_user_api_key', key);
+updateApiStatusDot();
+const reply = await callGeminiAPI("Reply with exact word: ONLINE", "Respond with 1 word only.");
+resBox.innerHTML = <span class='text-emerald-400 font-bold'>✅ All Systems Passed!</span><br>• API Status: ${reply}<br>• LocalStorage: Active<br>• Sandbox Preview: Ready;
+} catch (e) {
+resBox.innerHTML = <span class='text-red-400 font-bold'>❌ API Test Failed:</span> ${e.message};
+}
+}
+​function openProModal() { document.getElementById('proModal').classList.remove('hidden'); }
+function closeProModal() { document.getElementById('proModal').classList.add('hidden'); }
+​function triggerPlayBilling(skuId) {
+if (window.AndroidBilling) {
+window.AndroidBilling.purchaseSubscription(skuId);
+} else {
+isPro = true;
+localStorage.setItem('sb_is_pro', 'true');
+updateMonetizationUI();
+closeProModal();
+showToast(🎉 PRO Plan (${skuId}) Activated!);
+pushChat('ai', 👑 <strong>PRO Unlocked!</strong> Unlimited builds, code editor aur free export active hai.);
+}
+}
+​window.onPlayBillingSuccess = function() {
+isPro = true;
+localStorage.setItem('sb_is_pro', 'true');
+updateMonetizationUI();
+closeProModal();
+showToast("🎉 Payment Successful! PRO Unlocked.");
+};
+​function watchRewardAd() {
+closeProModal();
+if (window.AndroidAds) {
+window.AndroidAds.showRewardedAd(MONETIZATION_CONFIG.rewardedUnitId);
+} else {
+const adModal = document.getElementById('adPlayerModal');
+const timerEl = document.getElementById('adTimer');
+adModal.classList.remove('hidden');
+let sec = 5;
+timerEl.innerText = sec;
+​const interval = setInterval(() => {
+sec--;
+timerEl.innerText = sec;
+if (sec <= 0) {
+clearInterval(interval);
+adModal.classList.add('hidden');
+window.onRewardedAdComplete();
+}
+}, 1000);
+}
+}
+​window.onRewardedAdComplete = function() {
+credits += 2;
+localStorage.setItem('sb_credits', credits);
+updateMonetizationUI();
+showToast("🎁 +2 Free Credits Added!");
+};
+​function triggerInterstitialIfNeeded() {
+if (isPro) return;
+buildCounter++;
+localStorage.setItem('sb_build_count', buildCounter);
+if (buildCounter % MONETIZATION_CONFIG.showInterstitialEveryNBuilds === 0) {
+if (window.AndroidAds) {
+window.AndroidAds.showInterstitial(MONETIZATION_CONFIG.interstitialUnitId);
+} else {
+showToast("📺 [AdMob Interstitial Ad Triggered]");
+}
+}
+}
+​function setMode(mode) {
+currentMode = mode;
+const tabs = { CREATE: 'tabCreate', MODIFY: 'tabModify', UI_PRO: 'tabUi' };
+Object.keys(tabs).forEach(k => {
+const el = document.getElementById(tabs[k]);
+el.className = k === mode
+? "flex-1 py-2 rounded-xl text-[10px] font-extrabold uppercase tracking-wider bg-blue-600 text-white"
+: "flex-1 py-2 rounded-xl text-[10px] font-extrabold uppercase tracking-wider bg-slate-900 text-slate-400";
+});
+}
+​function switchView(view) {
+if (view === 'CODE' && !isPro) {
+openProModal();
+showToast("Source Code Editor sirf PRO users ke liye hai!");
+return;
+}
+currentView = view;
+const pCont = document.getElementById('previewContainer');
+const cCont = document.getElementById('codeContainer');
+const pBtn = document.getElementById('viewPreviewBtn');
+const cBtn = document.getElementById('viewCodeBtn');
+​if (view === 'PREVIEW') {
+pCont.classList.remove('hidden');
+cCont.classList.add('hidden');
+pBtn.className = "px-3 py-1 rounded-lg text-[10px] font-bold uppercase bg-blue-600 text-white";
+cBtn.className = "px-3 py-1 rounded-lg text-[10px] font-bold uppercase text-slate-400";
+} else {
+pCont.classList.add('hidden');
+cCont.classList.remove('hidden');
+cBtn.className = "px-3 py-1 rounded-lg text-[10px] font-bold uppercase bg-blue-600 text-white";
+pBtn.className = "px-3 py-1 rounded-lg text-[10px] font-bold uppercase text-slate-400";
+dom.codeEditor.value = lastCode;
+}
+}
+​function toggleDeviceSize() {
+isDesktopView = !isDesktopView;
+document.getElementById('deviceFrame').classList.toggle('preview-desktop', isDesktopView);
+document.getElementById('phoneNotch').classList.toggle('hidden', isDesktopView);
+}
+​function pushChat(role, htmlContent) {
+while (dom.chat.children.length > 25) dom.chat.removeChild(dom.chat.firstChild);
+const div = document.createElement('div');
+div.className = flex ${role === 'user' ? 'justify-end' : 'justify-start'} msg-in;
+div.innerHTML = <div class="${role === 'user' ? 'bg-blue-600 text-white' : 'bg-slate-800/90 text-slate-200 border border-slate-700/80'} p-3.5 rounded-2xl max-w-[88%] text-xs shadow-md leading-relaxed">${htmlContent}</div>;
+dom.chat.appendChild(div);
+dom.chat.scrollTop = dom.chat.scrollHeight;
+}
+​function renderApp(code, addCard = true) {
+lastCode = code;
+localStorage.setItem('studioboss_v12_code', code);
+dom.codeEditor.value = code;
+dom.preview.srcdoc = "";
+requestAnimationFrame(() => {
+dom.preview.srcdoc = code;
+dom.overlay.classList.add('hidden');
+});
+​if (addCard) {
+pushChat('ai', <div class="space-y-2"> <div class="text-emerald-400 font-bold"><i class="fas fa-check-circle mr-1"></i> Build Ready!</div> <div class="flex gap-1.5"> <button onclick="downloadLatest()" class="flex-1 bg-emerald-600 text-white py-2 rounded-xl font-bold text-[10px] uppercase">Export</button> <button onclick="aiAutoDebug()" class="flex-1 bg-rose-600/80 text-white py-2 rounded-xl font-bold text-[10px] uppercase">🐞 Fix Bugs</button> <button onclick="setMode('MODIFY')" class="flex-1 bg-slate-700 text-white py-2 rounded-xl font-bold text-[10px] uppercase">Modify</button> </div> </div>);
+}
+}
+​function setLoading(s) {
+isBusy = s;
+dom.btn.disabled = s;
+dom.icon.classList.toggle('hidden', s);
+dom.loader.classList.toggle('hidden', !s);
+}
+​async function startBuild(customPrompt = null) {
+if (isBusy) return;
+const prompt = customPrompt || dom.input.value.trim();
+if (!prompt) return;
+​if (!userApiKey) {
+openSettingsModal();
+showToast("Pehle Settings mein apni Gemini API Key daalein!");
+return;
+}
+​if (!isPro && credits <= 0) {
+openProModal();
+showToast("Credits khatam! Pro lein ya Ad dekhein.");
+return;
+}
+​pushChat('user', prompt);
+if (!customPrompt) {
+dom.input.value = "";
+dom.input.style.height = 'auto';
+}
+setLoading(true);
+​try {
+const sysPrompt = You are StudioBoss Pro v12.1 AI Architect. Mode: ${currentMode}. Build a responsive, bug-free, interactive single-file HTML/Tailwind/JS web application. Return ONLY complete valid code inside \``html ... ``` tags.; const aiResponse = await callGeminiAPI( MODE: ${currentMode}\nREQUEST: {prompt}\n\nEXISTING_CODE:\n{currentMode === 'CREATE' ? 'None' : lastCode}`,
+sysPrompt
+);
+​const codeMatch = aiResponse.match(/(?:html)?\s*([\s\S]*?)\s*/);
+​if (codeMatch && codeMatch[1]) {
+if (!isPro) {
+credits--;
+localStorage.setItem('sb_credits', credits);
+updateMonetizationUI();
+}
+renderApp(codeMatch[1].trim(), true);
+triggerInterstitialIfNeeded();
+} else {
+pushChat('ai', "AI ne valid code return nahi kiya, dubara koshish karein.");
+}
+} catch (err) {
+pushChat('ai', ❌ <strong>Build Failed:</strong> ${err.message});
+} finally {
+setLoading(false);
+}
+}
+​function quickPrompt(text) {
+setMode('CREATE');
+dom.input.value = text;
+startBuild();
+}
+​function applyManualCode() {
+const edited = dom.codeEditor.value.trim();
+if (!edited) return;
+renderApp(edited, false);
+switchView('PREVIEW');
+showToast("Code Updated!");
+}
+​function downloadLatest() {
+const codeToExport = (isPro && currentView === 'CODE' && dom.codeEditor.value.trim())
+? dom.codeEditor.value.trim()
+: lastCode;
+​if (!codeToExport) return showToast("Pehle app banayein!");
+if (!isPro) {
+if (credits <= 0) {
+openProModal();
+showToast("Export ke liye 1 Credit chahiye ya PRO lein!");
+return;
+}
+credits--;
+localStorage.setItem('sb_credits', credits);
+updateMonetizationUI();
+}
+const blob = new Blob([codeToExport], { type: 'text/html' });
+const a = document.createElement('a');
+a.href = URL.createObjectURL(blob);
+a.download = StudioBoss_v121_${Date.now()}.html;
+a.click();
+showToast("✅ App HTML Exported!");
+}
+​function resetWorkspace() {
+localStorage.clear();
+location.reload();
+}
+​dom.btn.addEventListener('click', () => startBuild());
+</script>
+</body>
+</html>
